@@ -7,18 +7,24 @@ import Register from "../features/auth/pages/Register";
 
 import StudentDashboard from "../features/Student/dashboard/pages/StudentDashboard";
 import MentorDiscovery from "../features/Student/pages/MentorDiscovery";
+import MentorDetails from "../features/Student/pages/MentorDetails";
+import SessionBooking from "../features/Student/pages/SessionBooking";
+import StudentSessions from "../features/Student/dashboard/pages/StudentSessions";
 
 import MentorDashboard from "../features/Mentor/dashboard/pages/MentorDashboard";
 import MentorExpertise from "../features/Mentor/expertise/pages/MentorExpertise";
 import MentorAvailability from "../features/Mentor/availability/pages/MentorAvailability";
-import MentorDetails from "../features/Student/pages/MentorDetails";
-import SessionBooking from "../features/Student/pages/SessionBooking";
-
-import ProtectedRoute from "../components/common/ProtectedRoute";
-import StudentSessions from "../features/Student/dashboard/pages/StudentSessions";
 import MentorSessions from "../features/Mentor/dashboard/pages/MentorSessions";
 
+import VideoCallPage from "../features/video-call/pages/VideoCallPage";
+
+import ProtectedRoute from "../components/common/ProtectedRoute";
+import AIAgentPage from "../features/ai-agent/pages/AIAgentPage";
+import StudentProfilePage from "../features/Student/pages/StudentProfile";
+import MentorProfilePage from "../features/Mentor/dashboard/pages/MentorProfile";
+
 const router = createBrowserRouter([
+  // Public routes
   {
     path: "/",
     element: <Home />,
@@ -32,7 +38,17 @@ const router = createBrowserRouter([
     element: <Register />,
   },
 
-  // Student Routes
+  // Video call route - Student and Mentor
+  {
+    path: "/call/:bookingId",
+    element: (
+      <ProtectedRoute allowedRoles={["STUDENT", "MENTOR"]}>
+        <VideoCallPage />
+      </ProtectedRoute>
+    ),
+  },
+
+  // Student routes
   {
     path: "/student/dashboard",
     element: (
@@ -42,6 +58,22 @@ const router = createBrowserRouter([
     ),
   },
   {
+  path: "/student/ai-mentor",
+  element: (
+    <ProtectedRoute allowedRoles={["STUDENT"]}>
+      <AIAgentPage />
+    </ProtectedRoute>
+  ),
+},
+{
+  path: "/student/profile",
+  element: (
+    <ProtectedRoute allowedRoles={["STUDENT"]}>
+      <StudentProfilePage />
+    </ProtectedRoute>
+  ),
+},
+  {
     path: "/student/mentors",
     element: (
       <ProtectedRoute allowedRoles={["STUDENT"]}>
@@ -49,8 +81,32 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
+  {
+    path: "/student/mentors/:mentorId",
+    element: (
+      <ProtectedRoute allowedRoles={["STUDENT"]}>
+        <MentorDetails />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/student/mentors/:mentorId/book/:availabilityId",
+    element: (
+      <ProtectedRoute allowedRoles={["STUDENT"]}>
+        <SessionBooking />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/student/sessions",
+    element: (
+      <ProtectedRoute allowedRoles={["STUDENT"]}>
+        <StudentSessions />
+      </ProtectedRoute>
+    ),
+  },
 
-  // Mentor Routes
+  // Mentor routes
   {
     path: "/mentor/dashboard",
     element: (
@@ -60,13 +116,21 @@ const router = createBrowserRouter([
     ),
   },
   {
-  path: "/mentor/sessions",
+  path: "/mentor/profile",
   element: (
     <ProtectedRoute allowedRoles={["MENTOR"]}>
-      <MentorSessions />
+      <MentorProfilePage />
     </ProtectedRoute>
   ),
 },
+  {
+    path: "/mentor/sessions",
+    element: (
+      <ProtectedRoute allowedRoles={["MENTOR"]}>
+        <MentorSessions />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/mentor/expertise",
     element: (
@@ -83,30 +147,6 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-  {
-  path: "/student/mentors/:mentorId",
-  element: (
-    <ProtectedRoute allowedRoles={["STUDENT"]}>
-      <MentorDetails />
-    </ProtectedRoute>
-  ),
-},
-{
-  path: "/student/mentors/:mentorId/book/:availabilityId",
-  element: (
-    <ProtectedRoute allowedRoles={["STUDENT"]}>
-      <SessionBooking />
-    </ProtectedRoute>
-  ),
-},
-{
-  path: "/student/sessions",
-  element: (
-    <ProtectedRoute allowedRoles={["STUDENT"]}>
-      <StudentSessions />
-    </ProtectedRoute>
-  ),
-},
 ]);
 
 export default router;

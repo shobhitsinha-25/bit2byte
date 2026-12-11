@@ -201,7 +201,12 @@ export const createPaymentOrder = async (
       existing: null,
       paymentId: payment.id,
     };
-  });
+  },
+  {
+    maxWait: 10000,
+    timeout: 15000,
+  }
+);
 
   // An existing order was found under the booking lock.
   if (preparedPayment.existing) {

@@ -74,6 +74,7 @@ model User {
   isActive Boolean @default(true)
 
   bookings Booking[]
+  conversations Conversation[]
 
   studentProfile StudentProfile?
   mentorProfile  MentorProfile?
@@ -344,4 +345,47 @@ model PaymentWebhookEvent {
 
   @@index([eventType, createdAt])
   @@map("payment_webhook_events")
+}
+
+// =====================================
+// AI AGENT CONVERSATION
+// =====================================
+
+model Conversation {
+  id     String @id @default(cuid())
+  userId String
+
+  // Stores the current LangGraph workflow state.
+  // Used to resume a conversation across API requests.
+  agentState Json?
+
+  isActive Boolean @default(true)
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ConversationMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@map("conversations")
+}
+
+// =====================================
+// AI AGENT CONVERSATION MESSAGES
+// =====================================
+
+model ConversationMessage {
+  id             String @id @default(cuid())
+  conversationId String
+
+  role    String
+  content String
+
+  conversation Conversation @relation(fields: [conversationId],references: [id],onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("conversation_messages")
 }

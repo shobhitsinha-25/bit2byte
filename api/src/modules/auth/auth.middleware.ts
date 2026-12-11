@@ -11,6 +11,33 @@ if (!ACCESS_SECRET) {
   throw new Error("JWT_ACCESS_SECRET is not configured");
 }
 
+
+export const verifyAccessToken = (
+  token: string
+): { id: string; role: Role } => {
+  const decoded = jwt.verify(token, ACCESS_SECRET);
+
+  if (typeof decoded === "string") {
+    throw new Error("Invalid access token payload");
+  }
+
+  const payload = decoded as jwt.JwtPayload & Partial<AuthTokenPayload>;
+
+  if (
+    typeof payload.sub !== "string" ||
+    !payload.sub ||
+    !payload.role ||
+    !["STUDENT", "MENTOR", "ADMIN"].includes(payload.role)
+  ) {
+    throw new Error("Invalid access token payload");
+  }
+
+  return {
+    id: payload.sub,
+    role: payload.role,
+  };
+};
+
 // =====================================
 // EXPRESS REQUEST TYPE EXTENSION
 // =====================================
@@ -53,44 +80,17 @@ export const authenticate = (
     });
   }
 
-  try {
-    const decoded = jwt.verify(token, ACCESS_SECRET);
+  
+try {
+  req.user = verifyAccessToken(token);
+  return next();
+} catch {
+  return res.status(401).json({
+    success: false,
+    message: "Invalid or expired access token",
+  });
+}
 
-    // Reject unexpected JWT payload types.
-    if (typeof decoded === "string") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid access token payload",
-      });
-    }
-
-    const payload = decoded as jwt.JwtPayload & Partial<AuthTokenPayload>;
-
-    // Validate required JWT claims.
-    if (
-      typeof payload.sub !== "string" ||
-      !payload.sub ||
-      !payload.role ||
-      !["STUDENT", "MENTOR", "ADMIN"].includes(payload.role)
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid access token payload",
-      });
-    }
-
-    req.user = {
-      id: payload.sub,
-      role: payload.role,
-    };
-
-    return next();
-  } catch {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired access token",
-    });
-  }
 };
 
 // =====================================

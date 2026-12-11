@@ -67,3 +67,13 @@ export type MentorPayout = Prisma.MentorPayoutModel
  * 
  */
 export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model ConversationMessage
+ * 
+ */
+export type ConversationMessage = Prisma.ConversationMessageModel

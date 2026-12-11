@@ -9,6 +9,7 @@ import {
   IndianRupee,
   LoaderCircle,
   ShieldCheck,
+  Video
 } from "lucide-react";
 
 import {
@@ -451,12 +452,25 @@ if (booking) {
             </button>
           )}
 
-          <button
-            onClick={() => navigate("/student/sessions")}
-            className={`${paymentVerified ? "mt-7" : "mt-3"} w-full rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50`}
-          >
-            Go to My Sessions
-          </button>
+          
+{paymentVerified && (
+  <button
+    type="button"
+    onClick={() => navigate(`/call/${booking.id}`)}
+    className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
+  >
+    <Video size={19} />
+    Join Session
+  </button>
+)}
+
+<button
+  onClick={() => navigate("/student/sessions")}
+  className={`${paymentVerified ? "mt-3" : "mt-3"} w-full rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50`}
+>
+  Go to My Sessions
+</button>
+
         </div>
       </div>
     </div>

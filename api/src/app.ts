@@ -14,6 +14,10 @@ import bookingRoutes from "./modules/booking/booking.routes.js";
 import paymentRoutes from "./modules/payment/payment.routes.js";
 import razorpayWebhookRoutes from "./modules/payment/payment.webhook.routes.js";
 import mentorSessionRoutes from "./modules/booking/mentor-session.routes.js";
+import videoCallRoutes from "./modules/video-call/video-call.routes.js";
+import aiAgentRoutes from "./modules/ai-agent/ai-agent.routes.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
+
 
 const app = express();
 
@@ -65,5 +69,8 @@ app.use("/api/mentors", discoveryRoutes);
 app.use("/api/student/bookings", bookingRoutes);
 app.use("/api/student/payments", paymentRoutes);
 app.use("/api/mentor/sessions", mentorSessionRoutes);
+app.use("/api/video-call", videoCallRoutes);
+app.use("/api/ai-agent", aiAgentRoutes);
+app.use("/api", profileRoutes);
 
 export default app;

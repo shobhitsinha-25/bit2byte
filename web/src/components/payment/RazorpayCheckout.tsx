@@ -3,13 +3,26 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import axios from "axios";
 
-import { createPaymentOrder } from "../../services/payment.api";
+import {
+  createPaymentOrder,
+  verifyPayment,
+  type VerifyPaymentResponse,
+} from "../../services/payment.api";
+
 import { loadRazorpayScript } from "../../services/razorpay-checkout";
 
-interface RazorpayCheckoutProps {
-  bookingId: string;
-  studentName?: string;
-  studentEmail?: string;
+export interface ExistingPaymentDetails {
+  paymentId: string;
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+}
+
+interface RazorpayPaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
 }
 
 interface RazorpayPaymentFailure {
@@ -26,16 +39,33 @@ interface RazorpayPaymentFailure {
   };
 }
 
+interface RazorpayCheckoutProps {
+  bookingId: string;
+  studentName?: string;
+  studentEmail?: string;
+
+  // Reuse the order already created by the AI agent.
+  existingOrder?: ExistingPaymentDetails;
+
+  // Called only after backend verification succeeds.
+  onPaymentVerified?: (
+    result: VerifyPaymentResponse["data"]
+  ) => void;
+}
+
 const RazorpayCheckout = ({
   bookingId,
   studentName,
   studentEmail,
+  existingOrder,
+  onPaymentVerified,
 }: RazorpayCheckoutProps) => {
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const idempotencyKeyRef = useRef<string | null>(null);
+  const verificationInProgressRef = useRef(false);
 
-  // Get the same key for this booking, even after a page refresh.
   const getIdempotencyKey = () => {
     if (idempotencyKeyRef.current) {
       return idempotencyKeyRef.current;
@@ -55,31 +85,86 @@ const RazorpayCheckout = ({
     return key;
   };
 
+  const handlePaymentVerification = async (
+    response: RazorpayPaymentResponse
+  ) => {
+    if (verificationInProgressRef.current) return;
+
+    verificationInProgressRef.current = true;
+    setVerifying(true);
+
+    try {
+      // Verify the Razorpay signature through your backend.
+      const verificationResponse = await verifyPayment({
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      });
+
+      if (!verificationResponse.success) {
+        throw new Error(
+          verificationResponse.message ||
+            "Payment verification failed."
+        );
+      }
+
+      console.log(
+        "Payment verified successfully:",
+        verificationResponse.data
+      );
+
+      toast.success("Payment verified successfully!");
+
+      // Notify BookingChat only after backend verification.
+      onPaymentVerified?.(verificationResponse.data);
+    } catch (error: unknown) {
+      console.error("Payment verification error:", error);
+
+      let message = "Payment verification failed. Please contact support.";
+
+      if (axios.isAxiosError(error)) {
+        message =
+          error.response?.data?.message ||
+          error.message ||
+          message;
+      } else if (error instanceof Error) {
+        message = error.message;
+      }
+
+      toast.error(message);
+    } finally {
+      verificationInProgressRef.current = false;
+      setVerifying(false);
+    }
+  };
+
   const handlePayment = async () => {
-    if (loading) return;
+    if (loading || verifying) return;
 
     try {
       setLoading(true);
 
-      // 1. Load Razorpay Checkout.
       const scriptLoaded = await loadRazorpayScript();
 
       if (!scriptLoaded) {
         throw new Error("Unable to load Razorpay Checkout");
       }
 
-      // 2. Get or generate the idempotency key.
-      const idempotencyKey = getIdempotencyKey();
+      let order: ExistingPaymentDetails;
 
-      // 3. Create or retrieve the existing Razorpay order.
-      const orderResponse = await createPaymentOrder(
-        bookingId,
-        idempotencyKey
-      );
+      if (existingOrder) {
+        // AI-agent flow: reuse the order already created by the backend.
+        order = existingOrder;
+      } else {
+        // Manual booking flow: create or retrieve the order.
+        const orderResponse = await createPaymentOrder(
+          bookingId,
+          getIdempotencyKey()
+        );
 
-      const order = orderResponse.data;
+        order = orderResponse.data;
+      }
 
-      // 4. Configure Razorpay Checkout.
       const options: RazorpayCheckoutOptions = {
         key: order.keyId,
         amount: order.amount,
@@ -99,31 +184,19 @@ const RazorpayCheckout = ({
           color: "#2563EB",
         },
 
-        // Razorpay returns payment details after checkout.
-        handler: (response) => {
-          console.log("Razorpay payment response:", response);
-
-          toast.info(
-            "Payment submitted. Waiting for server verification."
-          );
-
-          // Server-side payment verification will be handled separately.
-          // Keep the idempotency key until payment is resolved.
+        handler: async (response) => {
+          await handlePaymentVerification(response);
         },
 
         modal: {
           ondismiss: () => {
             console.log("Razorpay Checkout closed");
-
-            // Keep the same key for a retry.
           },
         },
       };
 
-      // 5. Open Razorpay Checkout.
       const razorpay = new window.Razorpay(options);
 
-      // 6. Handle payment failure safely.
       razorpay.on("payment.failed", (response: unknown) => {
         if (
           typeof response !== "object" ||
@@ -136,15 +209,13 @@ const RazorpayCheckout = ({
         }
 
         const failure = response as RazorpayPaymentFailure;
-        const description = failure.error?.description;
 
         console.error("Payment failed:", failure.error);
 
         toast.error(
-          description || "Payment failed. Please try again."
+          failure.error?.description ||
+            "Payment failed. Please try again."
         );
-
-        // Keep the same idempotency key for a retry.
       });
 
       razorpay.open();
@@ -172,10 +243,14 @@ const RazorpayCheckout = ({
     <button
       type="button"
       onClick={handlePayment}
-      disabled={loading}
+      disabled={loading || verifying}
       className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {loading ? "Initializing Payment..." : "Pay Now"}
+      {loading
+        ? "Initializing Payment..."
+        : verifying
+          ? "Verifying Payment..."
+          : "Pay Now"}
     </button>
   );
 };

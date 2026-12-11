@@ -1,7 +1,9 @@
+
 import "dotenv/config";
 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.js";
+import { Pool } from "pg";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -9,9 +11,14 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not configured");
 }
 
-const adapter = new PrismaPg({
+const pool = new Pool({
   connectionString,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
+
+const adapter = new PrismaPg(pool);
 
 const prisma = new PrismaClient({
   adapter,
