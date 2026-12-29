@@ -22,7 +22,7 @@ import {
 import {
   createPaymentOrder,
   verifyPayment,
-} from "../../../../../web/src/services/payment.api";
+} from "../../../services/payment.api";
 
 import { loadRazorpay } from "../../Student/mentors/utils/loadRazorpay";
 

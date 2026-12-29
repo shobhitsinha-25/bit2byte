@@ -563,3 +563,64 @@ export const completeMentorSession = async (
     }
   );
 };
+
+export const getLatestCompletedMentor = async (studentId: string) => {
+  const booking = await prisma.booking.findFirst({
+    where: {
+      studentId,
+      status: "COMPLETED",
+    },
+    orderBy: {
+      availability: {
+        startAt: "desc",
+      },
+    },
+    select: {
+      id: true,
+      availability: {
+        select: {
+          startAt: true,
+          endAt: true,
+          topic: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          mentorProfile: {
+            select: {
+              id: true,
+              headline: true,
+              yearsOfExperience: true,
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!booking) {
+    return null;
+  }
+
+  return {
+    bookingId: booking.id,
+    sessionDate: booking.availability.startAt,
+    topic: booking.availability.topic,
+    mentor: {
+      mentorProfileId: booking.availability.mentorProfile.id,
+      userId: booking.availability.mentorProfile.user.id,
+      name: booking.availability.mentorProfile.user.name,
+      headline: booking.availability.mentorProfile.headline,
+      yearsOfExperience:
+        booking.availability.mentorProfile.yearsOfExperience,
+    },
+  };
+};

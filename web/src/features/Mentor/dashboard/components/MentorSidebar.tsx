@@ -76,7 +76,7 @@ export default function MentorSidebar({
               </span>
             </span>
             <span className="text-[10px] font-medium uppercase tracking-widest text-slate-500">
-              Mentor Portal
+              Connect. Learn. Grow.
             </span>
           </div>
         </div>

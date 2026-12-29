@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Send,
-  Bot,
-  Sparkles,
   Loader2,
   CreditCard,
   ChevronRight,
@@ -16,6 +14,44 @@ import {
 import ChatMessage from "./ChatMessage";
 import { sendAgentMessage } from "../../../services/ai-agent.api";
 import RazorpayCheckout from "../../../components/payment/RazorpayCheckout";
+
+// Reusable Bit2Byte logo badge for the bot avatar
+const Bit2ByteLogo = ({
+  size = "md",
+}: {
+  size?: "sm" | "md" | "lg";
+}) => {
+  const dimensions =
+    size === "sm"
+      ? "h-7 w-7 rounded-lg"
+      : size === "lg"
+      ? "h-10 w-10 rounded-xl"
+      : "h-9 w-9 rounded-xl";
+
+  return (
+    <div
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-zinc-900 text-white shadow-sm ring-1 ring-zinc-900/10 ${dimensions}`}
+    >
+      <img
+        src="../assets/bit2byte-logo.png"
+        alt="Bit2Byte"
+        className="h-full w-full object-cover"
+        onError={(e) => {
+          // Fallback to clean text mark if image path differs
+          e.currentTarget.style.display = "none";
+          const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+          if (fallback) fallback.style.display = "flex";
+        }}
+      />
+      <span
+        className="hidden h-full w-full items-center justify-center text-[11px] font-bold tracking-tighter text-white"
+        aria-hidden="true"
+      >
+        B2B
+      </span>
+    </div>
+  );
+};
 
 interface Message {
   id: string;
@@ -142,47 +178,43 @@ const BookingChat = () => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 text-left shadow-sm transition-all duration-200 hover:border-blue-400/70 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-4 py-3.5 text-left shadow-xs transition-all duration-200 hover:border-zinc-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 sm:px-5"
         >
-          {/* Subtle top gradient accent */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 opacity-75 transition-opacity group-hover:opacity-100" />
-
-          {/* Left: Agent Icon + Status + Prompt Preview */}
+          {/* Left: Bit2Byte Logo + Status + Prompt Preview */}
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-              <Bot size={20} />
+            <div className="relative">
+              <Bit2ByteLogo size="lg" />
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
             </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-semibold text-slate-900">
-                  Bit2Byte AI Mentor Assistant
+                <span className="truncate text-sm font-semibold text-zinc-900">
+                  Bit2Byte AI Assistant
                 </span>
-                <span className="hidden items-center gap-1 rounded-full border border-blue-100 bg-blue-50/80 px-2 py-0.5 text-[11px] font-medium text-blue-600 sm:inline-flex">
-                  <Sparkles size={11} />
-                  AI Agent
+                <span className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-600 sm:inline-flex">
+                  Online
                 </span>
               </div>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-xs text-zinc-500">
                 {pendingPayment
                   ? "Payment pending — click to complete your mentor booking"
-                  : "Ask AI to match you with top DSA & C++ mentors or book a session..."}
+                  : "Ask Bit2Byte to match you with DSA & C++ mentors or book a slot..."}
               </p>
             </div>
           </div>
 
           {/* Right: Action CTA */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             {pendingPayment && (
-              <span className="hidden rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200 md:inline-block">
+              <span className="hidden rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200/80 md:inline-block">
                 Action Required
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors group-hover:bg-blue-600">
-              <span>Launch Agent</span>
+            <span className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition-colors group-hover:bg-zinc-800">
+              <span>Chat</span>
               <ChevronRight
-                size={15}
+                size={14}
                 className="transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </span>
@@ -193,32 +225,30 @@ const BookingChat = () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. EXPANDED STANDARD AI AGENT WORKSPACE
+  // 2. EXPANDED MODERN CHAT WORKSPACE
   // ---------------------------------------------------------------------------
   return (
-    <div className="flex h-[calc(100vh-80px)] min-h-[540px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-lg shadow-slate-200/50 transition-all duration-200">
+    <div className="flex h-[calc(100vh-88px)] min-h-[560px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-3.5 backdrop-blur">
+      <div className="flex items-center justify-between border-b border-zinc-100 bg-white px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-            <Bot size={21} />
+          <div className="relative">
+            <Bit2ByteLogo size="md" />
             <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-                Bit2Byte AI Assistant
+              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">
+                Bit2Byte AI
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-blue-100 bg-blue-50/80 px-2.5 py-0.5 text-[11px] font-medium text-blue-600">
-                <Sparkles size={11} />
-                Agent
+              <span className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                Mentor Agent
               </span>
             </div>
 
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Online • Mentor Discovery & Instant Booking
+            <p className="text-xs text-zinc-500">
+              Mentor discovery & instant session booking
             </p>
           </div>
         </div>
@@ -234,7 +264,7 @@ const BookingChat = () => {
                 setPendingPayment(null);
               }}
               title="New conversation"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-zinc-400 transition-colors hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-700"
             >
               <RotateCcw size={15} />
             </button>
@@ -244,16 +274,16 @@ const BookingChat = () => {
             type="button"
             onClick={() => setIsOpen(false)}
             title="Minimize to bar"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
           >
-            <Minimize2 size={14} />
+            <Minimize2 size={13} />
             <span className="hidden sm:inline">Minimize</span>
           </button>
         </div>
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 space-y-5 overflow-y-auto bg-gradient-to-b from-slate-50/60 to-white px-4 py-6 sm:px-6">
+      <div className="flex-1 overflow-y-auto bg-[#FAFAFA] px-4 py-6 sm:px-6">
         <div className="mx-auto max-w-3xl space-y-5">
           {messages.map((message) => (
             <ChatMessage
@@ -265,30 +295,28 @@ const BookingChat = () => {
 
           {/* Payment Section */}
           {pendingPayment && (
-            <div className="ml-auto max-w-md overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-md shadow-blue-900/5">
-              <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50/80 to-indigo-50/50 px-5 py-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-                    <CreditCard size={18} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      Complete Your Booking
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Session reserved • Awaiting confirmation
-                    </p>
-                  </div>
+            <div className="ml-auto max-w-sm overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <div className="flex items-center gap-3 border-b border-zinc-100 bg-zinc-50/70 px-4 py-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
+                  <CreditCard size={15} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-zinc-900">
+                    Complete Your Booking
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    Session reserved • Awaiting confirmation
+                  </p>
                 </div>
               </div>
 
-              <div className="p-5">
-                <div className="mb-4 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-4 py-3">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+              <div className="p-4">
+                <div className="mb-4 flex items-center justify-between rounded-xl border border-zinc-100 bg-zinc-50 px-3.5 py-2.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                     Session Fee
                   </span>
 
-                  <span className="text-xl font-bold tracking-tight text-slate-900">
+                  <span className="text-lg font-semibold tracking-tight text-zinc-900">
                     {new Intl.NumberFormat("en-IN", {
                       style: "currency",
                       currency: pendingPayment.paymentDetails.currency,
@@ -301,10 +329,8 @@ const BookingChat = () => {
                   bookingId={pendingPayment.bookingId}
                   existingOrder={pendingPayment.paymentDetails}
                   onPaymentVerified={(verification) => {
-                    // Remove the pending payment card.
                     setPendingPayment(null);
 
-                    // Show success only after backend verification.
                     setMessages((prev) => [
                       ...prev,
                       {
@@ -319,8 +345,8 @@ const BookingChat = () => {
                   }}
                 />
 
-                <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-                  <ShieldCheck size={13} className="text-emerald-500" />
+                <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+                  <ShieldCheck size={13} className="text-emerald-600" />
                   <span>256-bit SSL encrypted checkout via Razorpay</span>
                 </div>
               </div>
@@ -330,12 +356,11 @@ const BookingChat = () => {
           {/* Typing / Thinking Indicator */}
           {loading && (
             <div className="flex items-center gap-2.5 py-1">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <Loader2 size={15} className="animate-spin" />
+              <Bit2ByteLogo size="sm" />
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-500 shadow-xs">
+                <Loader2 size={13} className="animate-spin text-zinc-700" />
+                <span>Thinking...</span>
               </div>
-              <span className="animate-pulse text-xs font-medium text-slate-500">
-                Bit2Byte AI is analyzing your request...
-              </span>
             </div>
           )}
 
@@ -345,37 +370,31 @@ const BookingChat = () => {
 
       {/* Prompt Suggestions */}
       {messages.length === 1 && (
-        <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-6">
-          <div className="mx-auto max-w-3xl">
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Suggested Prompts
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {suggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSend(suggestion)}
-                  className="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs transition-all hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 disabled:opacity-50"
-                >
-                  <span>{suggestion}</span>
-                  <ArrowUpRight
-                    size={13}
-                    className="text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600"
-                  />
-                </button>
-              ))}
-            </div>
+        <div className="border-t border-zinc-100 bg-white px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                disabled={loading}
+                onClick={() => handleSend(suggestion)}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50/60 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
+              >
+                <span>{suggestion}</span>
+                <ArrowUpRight
+                  size={12}
+                  className="text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-700"
+                />
+              </button>
+            ))}
           </div>
         </div>
       )}
 
       {/* Command Input Dock */}
-      <div className="border-t border-slate-200/80 bg-white p-3.5 sm:px-6 sm:py-4">
+      <div className="border-t border-zinc-200/80 bg-white px-4 py-3.5 sm:px-6">
         <div className="mx-auto max-w-3xl">
-          <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-2 shadow-2xs transition-all focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
+          <div className="flex items-end gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-1.5 transition-all focus-within:border-zinc-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-zinc-900/5">
             <textarea
               ref={textareaRef}
               value={input}
@@ -389,26 +408,26 @@ const BookingChat = () => {
               placeholder="Message Bit2Byte AI to find or book a mentor..."
               rows={1}
               disabled={loading}
-              className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+              className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400"
             />
 
             <button
               type="button"
               onClick={() => handleSend()}
               disabled={!input.trim() || loading}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm transition-all hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white transition-all hover:bg-zinc-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
             >
               {loading ? (
-                <Loader2 size={18} className="animate-spin" />
+                <Loader2 size={16} className="animate-spin" />
               ) : (
-                <Send size={17} />
+                <Send size={15} />
               )}
             </button>
           </div>
 
-          <p className="mt-2 text-center text-[11px] text-slate-400">
-            Bit2Byte AI can make mistakes. Please verify mentor and session
-            details before confirming payment.
+          <p className="mt-2 text-center text-[11px] text-zinc-400">
+            Bit2Byte AI can make mistakes. Verify mentor and session details
+            before confirming payment.
           </p>
         </div>
       </div>

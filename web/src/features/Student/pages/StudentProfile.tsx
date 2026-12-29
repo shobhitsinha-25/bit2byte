@@ -4,7 +4,6 @@ import {
   Mail,
   GraduationCap,
   Building2,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -139,7 +138,7 @@ export default function StudentProfilePage() {
                       {profile.name || "Student"}
                     </h2>
                     <span className="inline-flex items-center gap-1 rounded-full border border-violet-200/80 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
-                      <Sparkles size={11} />
+                      
                       Student
                     </span>
                   </div>

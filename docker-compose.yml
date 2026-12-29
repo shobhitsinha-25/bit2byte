@@ -1,0 +1,66 @@
+
+services:
+  # =====================================
+  # EXPRESS BACKEND
+  # =====================================
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    image: bit2byte-api:local
+    env_file:
+      - ./api/.env.docker
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # =====================================
+  # PYTHON AI AGENT
+  # =====================================
+  ai-agent:
+    build:
+      context: ./Ai-agent_
+      dockerfile: Dockerfile
+    image: bit2byte-ai:local
+    env_file:
+      - ./Ai-agent_/.env.docker
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # =====================================
+  # REACT FRONTEND + NGINX
+  # =====================================
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    image: bit2byte-web:local
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

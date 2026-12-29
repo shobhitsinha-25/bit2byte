@@ -70,7 +70,7 @@ export default function StudentSidebar({
               </span>
             </span>
             <span className="text-[10px] font-medium uppercase tracking-widest text-slate-500">
-              Student Portal
+              Connect. Learn. Grow.
             </span>
           </div>
         </div>

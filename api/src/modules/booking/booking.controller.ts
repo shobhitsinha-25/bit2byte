@@ -350,3 +350,29 @@ export const completeMentorSession = async (
     });
   }
 };
+
+export const getLatestCompletedMentor = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const mentor = await bookingService.getLatestCompletedMentor(
+      req.user!.id
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Latest completed mentor fetched successfully",
+      data: {
+        mentor,
+      },
+    });
+  } catch (error) {
+    console.error("Get latest completed mentor error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch latest completed mentor",
+    });
+  }
+};

@@ -112,5 +112,10 @@ export const createPendingBooking = async ({
       message:
         "Your session has been reserved. Complete payment within 15 minutes.",
     };
-  });
+  },
+  {
+    maxWait:10000,
+    timeout:20000,
+  },
+);
 };

@@ -51,3 +51,36 @@ export const createBooking = async (
 
   return response.data;
 };
+
+
+export interface LatestCompletedMentorResponse {
+  success: boolean;
+  message: string;
+  data: {
+    mentor: {
+      bookingId: string;
+      sessionDate: string;
+      topic: {
+        id: string;
+        name: string;
+        slug: string;
+      };
+      mentor: {
+        mentorProfileId: string;
+        userId: string;
+        name: string;
+        headline: string;
+        yearsOfExperience: number;
+      };
+    } | null;
+  };
+}
+
+export const getLatestCompletedMentor =
+  async (): Promise<LatestCompletedMentorResponse> => {
+    const response = await api.get<LatestCompletedMentorResponse>(
+      "/student/bookings/latest-completed-mentor"
+    );
+
+    return response.data;
+  };

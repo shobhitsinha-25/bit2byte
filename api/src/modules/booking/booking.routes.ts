@@ -7,6 +7,12 @@ const router = Router();
 
 router.use(authenticate, authorize("STUDENT"));
 router.get("/", bookingController.getStudentSessions);
+
+router.get(
+  "/latest-completed-mentor",
+  bookingController.getLatestCompletedMentor
+);
+
 router.get("/:id", bookingController.getStudentSessionById);
 
 router.post("/", bookingController.createBooking);
